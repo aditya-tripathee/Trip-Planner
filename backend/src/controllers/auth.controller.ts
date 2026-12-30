@@ -69,3 +69,13 @@ export const googleAuth = async (req: Request<{}, {}, Partial<GoogleAuthBody>>, 
 };
 
 
+export const logout = async(req: Request, res: Response) => {
+    try {
+        res.clearCookie("token", cookieOptions);
+        res.status(200).json({ message: "Logout successful" });
+    } catch (error) {
+        console.error("Logout error:", error);
+        res.status(500).json({ message: "Internal server error" });
+    }
+};
+
