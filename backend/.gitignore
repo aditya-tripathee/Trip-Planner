@@ -1,5 +1,33 @@
-.env
-node_modules
-dist/
-/src/generated/prisma
+# OS
+.DS_Store
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Coverage
+coverage/
+
+# Prisma
+prisma/generated/
+.wrangler/
+
+# IDE and editor
+.idea/
+.vscode/
