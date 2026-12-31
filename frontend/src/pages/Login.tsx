@@ -6,8 +6,9 @@ import {
     Sparkles,
     Globe2,
     Plane,
+    Loader,
 } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -18,12 +19,38 @@ import {
     CardHeader,
     CardTitle,
 } from "@/components/ui/card"
+import axios from "axios"
+import { useState } from "react"
+import { signInWithPopup } from "firebase/auth"
+import { auth, provider } from "@/lib/firebase"
+import api from "@/lib/axios"
 
 
 
 const Login = () => {
-    const handleGoogleLogin = () => {
-        // Your Google authentication logic here
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+    const navigate = useNavigate();
+
+    const handleGoogleLogin = async () => {
+        try {
+            setLoading(true);
+            setError("");
+            const result = await signInWithPopup(auth, provider);
+            const firebaseToken = await result.user.getIdToken();
+            const { data } = await api.post("/api/v1/auth/google", { firebaseToken });
+            console.log(data);
+            navigate("/", { replace: true });
+        } catch (err) {
+            const message = axios.isAxiosError<{ message?: string }>(err)
+                ? err.response?.data?.message ?? err.message
+                : err instanceof Error
+                    ? err.message
+                    : "Failed to sign in with Google.";
+            setError(message);
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -83,24 +110,46 @@ const Login = () => {
                     <CardContent className="space-y-6 p-0 pt-8">
 
                         {/* Google login */}
+
+
+
                         <Button
                             type="button"
                             onClick={handleGoogleLogin}
+                            disabled={loading}
                             variant="outline"
-                            className="group h-[54px] cursor-pointer w-full justify-between rounded-2xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/30 hover:shadow-lg hover:shadow-blue-500/10 active:translate-y-0"
+                            className="group relative h-[54px] w-full cursor-pointer justify-center rounded-2xl border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:border-blue-300 hover:bg-blue-50/30 hover:shadow-lg hover:shadow-blue-500/10 active:translate-y-0"
                         >
-                            <span className="flex flex-1 items-center justify-center gap-3">
-                                <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">
-                                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
-                                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
-                                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
-                                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
-                                </svg>
-                                Continue with Google
-                            </span>
-
-                            <ArrowRight className="size-4 text-slate-400 transition-all duration-300 group-hover:translate-x-1 group-hover:text-blue-600" />
+                            {loading ? (
+                                <span className="flex items-center justify-center gap-2.5 text-slate-600">
+                                    <Loader className="size-5 w-5 h-5 shrink-0 animate-spin" />
+                                    Signing in...
+                                </span>
+                            ) : (
+                                <span className="flex w-full items-center justify-between gap-3">
+                                    <span className="size-4 shrink-0" aria-hidden="true" />
+                                    <span className="flex items-center justify-center gap-2.5">
+                                        <svg viewBox="0 0 24 24" className="size-5 shrink-0" aria-hidden="true">
+                                            <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                                            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                                            <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                                            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                                        </svg>
+                                        <span>Continue with Google</span>
+                                    </span>
+                                    <ArrowRight className="size-4 shrink-0 text-slate-400 transition-all duration-300 group-hover:translate-x-1 group-hover:text-blue-600" />
+                                </span>
+                            )}
                         </Button>
+
+                        {error && (
+                            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-center text-xs font-medium text-red-600">
+                                {error}
+                            </p>
+                        )}
+
+
+
 
 
                         {/* Security information */}
