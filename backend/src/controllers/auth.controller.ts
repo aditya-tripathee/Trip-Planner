@@ -69,4 +69,18 @@ export const googleAuth = async (req: Request<{}, {}, Partial<GoogleAuthBody>>, 
 };
 
 
+export const getCurrentUser = async (req: Request, res: Response) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            return res.status(401).json({ message: "Unauthorized" });
+        }
+
+        const {id, name, photoUrl, email, firebaseUid, role} = user;
+        return res.status(200).json({ user: user });
+    } catch (error) {
+        console.error("Get current user error:", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
 
