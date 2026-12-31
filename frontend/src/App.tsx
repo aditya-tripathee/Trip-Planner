@@ -1,13 +1,14 @@
-import { Button } from './components/ui/button'
+import { Route, Routes } from 'react-router-dom'
+import Home from './pages/Home'
 
 const App = () => {
   return (
-    <>
-      <div className='text-3xl font-bold underline'>App</div>
-      <Button>CLICKJ ME </Button>
-    </>
+    <Routes>
+      <Route path='/' element={<Home/>} />
+      
+    </Routes>
   )
 }
 
-export default App;
+export default App
 
