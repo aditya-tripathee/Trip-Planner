@@ -7,30 +7,34 @@ import { useDispatch, useSelector } from 'react-redux'
 import type { AppDispatch, RootState } from './redux/store.ts'
 import { setUser } from './redux/authSlice.ts'
 import LoadingScreen from './components/LoadingScreen.tsx'
+import ProtectedRoute from './components/ProtectedRoute.tsx'
 
 const App = () => {
   const dispatch = useDispatch<AppDispatch>();
   const { loading, isAuthenticated } = useSelector((state: RootState) => state.auth);
-  useEffect(()=>{
-      const checkAuth = async() =>{
-        try {
-          const { data } = await api.get("/api/v1/auth/me");
-          dispatch(setUser(data.user));
-          console.log(data);
-        } catch (error) {
-          console.log(error);
-          dispatch(setUser(null));
-        }
+  useEffect(() => {
+    const checkAuth = async () => {
+      try {
+        const { data } = await api.get("/api/v1/auth/me");
+        dispatch(setUser(data.user));
+        console.log(data);
+      } catch (error) {
+        console.log(error);
+        dispatch(setUser(null));
       }
-      checkAuth();
-  },[dispatch]);
-  if(loading){
-    return <LoadingScreen/>
+    }
+    checkAuth();
+  }, [dispatch]);
+  if (loading) {
+    return <LoadingScreen />
   }
   return (
     <Routes>
-      <Route path='/' element={<Home/>} />
-      <Route path='/login' element={isAuthenticated ? <Navigate to="/" /> : <Login/>}/>
+      <Route path='/login' element={isAuthenticated ? <Navigate to="/" /> : <Login />} />
+      <Route element={<ProtectedRoute />}>
+        <Route path='/' element={<Home />} />
+      </Route>
+      <Route path='/' element={<Navigate to={isAuthenticated ? "/" : "/login"} />} />
     </Routes>
   )
 }
