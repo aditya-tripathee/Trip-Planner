@@ -23,11 +23,15 @@ import { useState } from "react"
 import { signInWithPopup } from "firebase/auth"
 import { auth, provider } from "@/lib/firebase"
 import api from "@/lib/axios"
+import { useDispatch } from "react-redux"
+import type { AppDispatch } from "@/redux/store.ts"
+import { setUser } from "@/redux/authSlice.ts"
 
 const Login = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
     const navigate = useNavigate();
+    const dispatch = useDispatch<AppDispatch>()
 
     const handleGoogleLogin = async () => {
         try {
@@ -36,7 +40,7 @@ const Login = () => {
             const result = await signInWithPopup(auth, provider);
             const firebaseToken = await result.user.getIdToken();
             const { data } = await api.post("/api/v1/auth/google", { firebaseToken });
-            console.log(data);
+            dispatch(setUser(data.user));
             navigate("/", { replace: true });
         } catch (err) {
             const message = axios.isAxiosError<{ message?: string }>(err)
