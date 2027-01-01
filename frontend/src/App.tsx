@@ -1,4 +1,4 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import { useEffect } from 'react'
@@ -10,7 +10,7 @@ import LoadingScreen from './components/LoadingScreen.tsx'
 
 const App = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { loading } = useSelector((state: RootState) => state.auth);
+  const { loading, isAuthenticated } = useSelector((state: RootState) => state.auth);
   useEffect(()=>{
       const checkAuth = async() =>{
         try {
@@ -24,17 +24,15 @@ const App = () => {
       }
       checkAuth();
   },[dispatch]);
-
   if(loading){
     return <LoadingScreen/>
   }
   return (
     <Routes>
       <Route path='/' element={<Home/>} />
-      <Route path='/login' element={<Login/>}/>
+      <Route path='/login' element={isAuthenticated ? <Navigate to="/" /> : <Login/>}/>
     </Routes>
   )
 }
 
 export default App;
-
