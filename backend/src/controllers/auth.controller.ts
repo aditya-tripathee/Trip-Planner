@@ -76,11 +76,26 @@ export const getCurrentUser = async (req: Request, res: Response) => {
             return res.status(401).json({ message: "Unauthorized" });
         }
 
-        const {id, name, photoUrl, email, firebaseUid, role} = user;
         return res.status(200).json({ user: user });
     } catch (error) {
         console.error("Get current user error:", error);
         return res.status(500).json({ message: "Internal server error" });
     }
 };
+
+export const logout = async (req: Request, res: Response) => {
+    try {
+        const sessionCookie = req.cookies?.token;
+        if (!sessionCookie) {
+            return res.status(400).json({ message: "Token not found" });
+        }
+        const { maxAge: _maxAge, ...clearCookieOptions } = cookieOptions;
+        res.clearCookie("token", clearCookieOptions);
+        return res.status(200).json({ message: "Logout successfully" });
+    } catch (error) {
+        console.log("Logout error: ", error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
 
