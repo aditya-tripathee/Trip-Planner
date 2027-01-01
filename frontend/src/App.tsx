@@ -3,20 +3,31 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import { useEffect } from 'react'
 import api from './lib/axios'
+import { useDispatch, useSelector } from 'react-redux'
+import type { AppDispatch, RootState } from './redux/store.ts'
+import { setUser } from './redux/authSlice.ts'
+import LoadingScreen from './components/LoadingScreen.tsx'
 
 const App = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { loading } = useSelector((state: RootState) => state.auth);
   useEffect(()=>{
       const checkAuth = async() =>{
         try {
           const { data } = await api.get("/api/v1/auth/me");
+          dispatch(setUser(data.user));
           console.log(data);
         } catch (error) {
           console.log(error);
+          dispatch(setUser(null));
         }
       }
       checkAuth();
-      
-  },[]);
+  },[dispatch]);
+
+  if(loading){
+    return <LoadingScreen/>
+  }
   return (
     <Routes>
       <Route path='/' element={<Home/>} />
