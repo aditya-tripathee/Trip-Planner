@@ -8,6 +8,7 @@ import type { AppDispatch, RootState } from './redux/store.ts'
 import { setUser } from './redux/authSlice.ts'
 import LoadingScreen from './components/LoadingScreen.tsx'
 import ProtectedRoute from './components/ProtectedRoute.tsx'
+import PageNotFound from './components/PageNotFound.tsx'
 
 const App = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -35,6 +36,7 @@ const App = () => {
         <Route path='/' element={<Home />} />
       </Route>
       <Route path='/' element={<Navigate to={isAuthenticated ? "/" : "/login"} />} />
+      <Route path='*' element={<PageNotFound/>}/>
     </Routes>
   )
 }
